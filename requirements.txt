@@ -9,6 +9,5 @@ implicit==0.7.3
 threadpoolctl==3.8.0
 optuna==4.6.0
 
-catboost==1.2.10
 lightgbm==4.7.0
 scikit-learn==1.10.0

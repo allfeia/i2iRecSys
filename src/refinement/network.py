@@ -11,6 +11,13 @@ def network(d):
     frame = read(DATA, [d])
     cut = -d * DAY
     queries = requests('test' if not d else 'val' if d == 1 else 'train', frame)
+    result = transform(d, frame, queries)
+    result.write_parquet(OUT / f'day{cut}.parquet')
+    print(d, result.shape, flush=True)
+
+
+def transform(d, frame, queries):
+    cut = -d * DAY
     history = pl.scan_parquet(CLEAN / 'history_final.parquet').filter(T < cut)
     actions = (history.join(queries.lazy().select(U).unique(), on=U, how='semi')
                .collect(engine='streaming').join(queries, on=MARKET))
@@ -44,8 +51,7 @@ def network(d):
     result = frame.join(extra,on=[Q,I]).with_columns(
         (c('edges')/(1+c('item_messages_7d'))).alias('edge_share'),
         (c('local_views')/(1+c('market_views'))).alias('location_share'))
-    result.sort(Q,'candidate_rank').write_parquet(OUT / f'day{cut}.parquet')
-    print(d,result.shape,flush=True)
+    return result.sort(Q,'candidate_rank')
 
 
 if __name__ == '__main__':

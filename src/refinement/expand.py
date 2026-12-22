@@ -11,6 +11,14 @@ def expand(d):
     cut = -d*DAY
     split = 'test' if not d else 'val' if d == 1 else 'train'
     q = requests(split,base)
+    result = transform(d, base, q)
+    result.write_parquet(DEST / f'day{cut}.parquet')
+    print(d, result.shape, flush=True)
+
+
+def transform(d, base, q):
+    cut = -d * DAY
+    split = 'val' if d == 1 else 'train'
     h = pl.scan_parquet(CLEAN / 'history_final.parquet').filter(T<cut)
     log = (h.join(q.lazy().select(U).unique(),on=U,how='semi').collect(engine='streaming')
            .sort(U,'event_time_offset_us',I,'event_type'))
@@ -51,8 +59,7 @@ def expand(d):
         c('activity').filter(V).median().alias('viewer_activity'),
         ((cut-T.max())/HOUR).alias('last_seen'))
     result = pairs.join(stats,on=I,how='left').sort(Q,'candidate_rank')
-    result.write_parquet(DEST/f'day{cut}.parquet')
-    print(d,result.shape,flush=True)
+    return result
 
 
 if __name__ == '__main__':

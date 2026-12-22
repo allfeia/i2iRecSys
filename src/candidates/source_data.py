@@ -12,7 +12,7 @@ GROUP = ['microcat_id', 'region_id']
 def requests_for(split, main_only=False):
     if split == 'test':
         cards = pl.scan_parquet(CLEAN / 'catalog_final.parquet').select('item_id', *GROUP)
-        path = RAW / 'requests.parquet' if main_only else SPLITS / 'test/requests_extra.parquet'
+        path = RAW / ('requests.parquet' if main_only else 'requests_extra.parquet')
         queries = pl.scan_parquet(path)
         return queries.join(cards, left_on='anchor_item_id', right_on='item_id', how='left').with_columns(
             pl.lit(0, dtype=pl.Int64).alias('cutoff_us')

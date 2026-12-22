@@ -45,7 +45,7 @@ def fill_region(source, dest):
 
 
 def prepare():
-    for name in ['catalog', 'history', 'requests', 'requests_extra']:
+    for name in ['catalog', 'history', 'requests']:
         if not (RAW / f'{name}.parquet').is_file():
             raise FileNotFoundError(f'Положите {name}.parquet в {RAW}')
     history = deduplicate()
@@ -55,6 +55,8 @@ def prepare():
     test = SPLITS / 'test'
     test.mkdir(parents=True, exist_ok=True)
     for name in ['requests.parquet', 'requests_extra.parquet']:
+        if name == 'requests_extra.parquet' and not (RAW / name).is_file():
+            continue
         tmp = test / (name + '.tmp')
         shutil.copyfile(RAW / name, tmp)
         tmp.replace(test / name)

@@ -75,10 +75,11 @@ def demand(history, pairs, cutoff):
         ((cutoff - T.filter(F).max()) / HOUR).alias('item_fav_age'))
 
 
-def enrich(pairs, split):
+def enrich(pairs, split, queries=None):
     cutoff = pairs['cutoff_us'].unique().item()
     history = pl.scan_parquet(CLEAN / 'history_final.parquet').filter(T < cutoff)
-    queries = requests(split, pairs)
+    if queries is None:
+        queries = requests(split, pairs)
     summary, ui = session_features(history, queries, cutoff)
     items = demand(history, pairs, cutoff)
     c = pl.col

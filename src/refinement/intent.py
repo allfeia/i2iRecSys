@@ -8,6 +8,13 @@ def build(d):
     cut = -d*DAY
     frame = read(DATA,[d])
     q = requests('test' if d==0 else 'val' if d==1 else 'train',frame)
+    result = transform(d, frame, q)
+    result.write_parquet(INTENT / f'day{cut}.parquet')
+    print(d, result.shape, flush=True)
+
+
+def transform(d, frame, q):
+    cut = -d * DAY
     events = (pl.scan_parquet(CLEAN/'history_final.parquet').filter(T<cut)
               .join(q.lazy().select(U).unique(),on=U,how='semi').collect(engine='streaming')
               .sort(U,'event_time_offset_us',I,'event_type'))
@@ -51,8 +58,7 @@ def build(d):
         .with_columns([c(name).rank('min',descending=True).over(Q).alias(name+'_place')
                        for name in ['contacts','quality','recent_quality','daily','hot','write_support',
                                     'save_support','close_support','total_seconds','views','duration','first_dwell']]))
-    result.sort(Q,'candidate_rank',I).write_parquet(INTENT/f'day{cut}.parquet')
-    print(d,result.shape,flush=True)
+    return result.sort(Q,'candidate_rank',I)
 
 
 if __name__ == '__main__':

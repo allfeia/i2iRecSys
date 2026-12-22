@@ -1,9 +1,0 @@
-{
-  "model": "LambdaRank",
-  "params": {
-    "iterations": 240,
-    "depth": 5,
-    "learning_rate": 0.045602184215461146,
-    "l2": 1.6432378919707622
-  }
-}

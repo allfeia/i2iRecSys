@@ -73,7 +73,16 @@ def build(d):
     cut = -d*DAY
     split = 'test' if not d else 'val' if d==1 else 'train'
     base = read(DEST,[d])
-    q = requests(split,base).sort(Q).with_row_index(K)
+    q = requests(split,base)
+    result = transform(d, base, q)
+    result.write_parquet(DATA / f'day{cut}.parquet')
+    print(d, result.shape, flush=True)
+
+
+def transform(d, base, q):
+    cut = -d * DAY
+    split = 'val' if d == 1 else 'train'
+    q = q.sort(Q).with_row_index(K)
     events,stats,blocked = prepare(q,cut)
     q = q.join(stats.select(c(I).alias(A),c(L).alias('home')),on=A,how='left')
     print(d,'prepared',events.height,flush=True)
@@ -93,8 +102,7 @@ def build(d):
         labels = pl.read_parquet(SPLITS/split/'targets.parquet').select(KEY).unique()
         result = result.drop('target').join(labels.with_columns(pl.lit(1,dtype=pl.UInt8).alias('target')),on=KEY,how='left').with_columns(c('target').fill_null(0))
         print(d,'new hits',result.filter(c('candidate_rank')>140)['target'].sum(),flush=True)
-    result.sort(Q,'candidate_rank',I).write_parquet(DATA/f'day{cut}.parquet')
-    print(d,result.shape,flush=True)
+    return result.sort(Q,'candidate_rank',I)
 
 
 if __name__ == '__main__':
