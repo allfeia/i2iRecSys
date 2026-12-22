@@ -1,0 +1,4 @@
+split,cutoff_us,rows,queries,without_candidates,total_targets,positive_pairs,positive_queries
+train,-345600000000,51376260,514059,0,11824,5585,4198
+train,-259200000000,54854580,548792,0,11703,5675,4377
+train,-172800000000,59091319,591198,0,11445,5501,4313

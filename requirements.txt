@@ -1,0 +1,14 @@
+duckdb==1.4.4
+polars==1.35.2
+pandas==3.0.0
+pyarrow==22.0.0
+numpy==2.4.1
+ipykernel==7.1.0
+scipy==1.16.3
+implicit==0.7.3
+threadpoolctl==3.8.0
+optuna==4.6.0
+
+catboost==1.2.10
+lightgbm==4.7.0
+scikit-learn==1.10.0
