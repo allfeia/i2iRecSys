@@ -17,7 +17,7 @@ def train(folder=DEST, models=MODELS):
         print(model.params['objective'],flush=True)
 
 
-def forecast(folder=DEST, models=MODELS, path=ROOT/'answer_v4.csv', limit=100):
+def forecast(folder=DEST, models=MODELS, path=ROOT/'answer_v4.csv', limit=100, paths=None):
     requests = pl.read_parquet(RAW/'requests.parquet',columns=['request_id'])
     frame = read(folder,[0]).sort('request_id','candidate_rank')
     sizes = frame.group_by('request_id',maintain_order=True).len()['len'].to_numpy()
@@ -25,8 +25,10 @@ def forecast(folder=DEST, models=MODELS, path=ROOT/'answer_v4.csv', limit=100):
     names = feature_columns(frame)
     x = frame.select(pl.col(names).cast(pl.Float32)).to_numpy()
     scores = []
-    for i in [0,1]:
-        model = lgb.Booster(model_file=str(models/f'{i}.txt'))
+    if paths is None:
+        paths = [models/f'{i}.txt' for i in [0,1]]
+    for file in paths:
+        model = lgb.Booster(model_file=str(file))
         if model.feature_name()!=names:
             raise ValueError('Изменились признаки')
         raw = model.predict(x,raw_score=True,num_threads=5)
